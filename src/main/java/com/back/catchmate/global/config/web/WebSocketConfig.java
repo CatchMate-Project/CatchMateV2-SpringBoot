@@ -44,6 +44,9 @@ public class WebSocketConfig implements WebSocketMessageBrokerConfigurer {
     @Value("${websocket.heartbeat.interval-ms:25000}")
     private long heartbeatIntervalMs;
 
+    @Value("${websocket.broker.cache-limit:10000}")
+    private int brokerCacheLimit;
+
     /**
      * STOMP 엔드포인트 등록
      * 어느 경로로 WebSocket 연결을 수립할지 지정한다.
@@ -71,6 +74,8 @@ public class WebSocketConfig implements WebSocketMessageBrokerConfigurer {
         registry.enableSimpleBroker("/sub", "/queue")
                 .setTaskScheduler(wsHeartbeatScheduler())
                 .setHeartbeatValue(new long[] {heartbeatIntervalMs, heartbeatIntervalMs});
+        // 활성 목적지(채팅방) 수가 캐시 한도(기본 1,024)를 넘으면 캐시가 계속 밀려나, 메시지마다 전체 세션의 구독을 순회한다.
+        registry.setCacheLimit(brokerCacheLimit);
         registry.setApplicationDestinationPrefixes("/pub");
         registry.setUserDestinationPrefix("/user");
     }
