@@ -244,7 +244,7 @@ class EnrollCommandServiceTest {
     }
 
     @Test
-    @DisplayName("선착순 참여는 트랜잭션 밖에서 DB 를 읽지 않는다. OSIV 가 읽은 엔티티와 커넥션을 요청 끝까지 유지하기 때문이다")
+    @DisplayName("선착순 참여는 트랜잭션 밖에서 DB 를 읽지 않는다. 재시도마다 Executor 트랜잭션 안에서 새로 읽어야 하기 때문이다")
     void confirmFirstComeReadsNothingOutsideTransaction() {
         // given
         EnrollCreateCommand command = new EnrollCreateCommand("같이 가요");

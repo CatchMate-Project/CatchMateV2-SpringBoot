@@ -18,6 +18,10 @@ spring:
     active: dev
   lifecycle:
     timeout-per-shutdown-phase: 30s
+  # 켜 두면 요청이 첫 조회에서 잡은 커넥션을 응답까지 쥐어, 커밋 뒤 외부 호출(FCM·OAuth·S3·LLM) 동안 풀이 마른다.
+  # 엔티티는 Application 계층 트랜잭션 안에서만 다루고 밖으로는 record 만 나가므로 끌 수 있다.
+  jpa:
+    open-in-view: false
 
 # OAuth 공급자(카카오·구글) 호출 타임아웃. 무제한이면 공급자 장애가 Tomcat 스레드 고갈로 번진다.
 # 로그인 1회당 토큰 교환 + 사용자 조회를 순차 호출하므로, 최악 지연은 (connect + read) × 2 로 잡힌다.

@@ -14,9 +14,7 @@ import org.springframework.stereotype.Service;
 
 // @Transactional 을 붙이지 말 것.
 // 초안 생성·재색인은 OpenAI(LLM·임베딩)를 호출해 수 초가 걸린다. 트랜잭션이 이 호출을 감싸면 그동안 DB 커넥션을
-// 붙잡아 인스턴스당 pool=15 가 마른다. 다만 지금은 OSIV(spring.jpa.open-in-view 기본값 true)와
-// Hibernate 의 DELAYED_ACQUISITION_AND_HOLD 때문에 첫 조회에서 잡은 커넥션이 요청 끝까지 유지된다.
-// 실제 효과는 OSIV 를 끌 때 생긴다.
+// 붙잡아 인스턴스당 커넥션 풀이 마른다.
 @Service
 @RequiredArgsConstructor
 public class InquiryAssistService {
