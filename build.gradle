@@ -11,7 +11,7 @@ version = '0.0.1-SNAPSHOT'
 
 java {
     toolchain {
-        languageVersion = JavaLanguageVersion.of(21)
+        languageVersion = JavaLanguageVersion.of(17)
     }
 }
 
@@ -123,7 +123,7 @@ tasks.register('benchTest', Test) {
 //    으로 한정했고, 판단이 갈릴 수 있는 Controller·FetchAdapter 는 **제외하지 않았다**
 //    (얇은 위임이라 미커버로 잡히지만, 숫자를 부풀리지 않기 위해 남겨둔다).
 jacoco {
-    toolVersion = '0.8.12'   // Java 21 지원
+    toolVersion = '0.8.12'
 }
 
 tasks.named('jacocoTestReport') {
