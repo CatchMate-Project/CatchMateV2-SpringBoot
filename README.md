@@ -17,8 +17,10 @@
 - **피드** — 경기 날짜·남은 자리·응원팀으로 필터링하고, 커서 기반 무한 스크롤로 불러옵니다. 작성자는 글을 피드 맨 위로 끌어올릴 수 있습니다.
 - **모집글 작성** — 날짜를 고르면 그날의 KBO 경기 목록이 나오고, 경기·인원·선호 성별·연령대를 정해 글을 올립니다. 임시저장을 지원합니다.
 - **신청·수락** — 신청이 들어오면 작성자가 수락하거나 거절합니다. 수락하면 신청자가 그 모집글의 채팅방에 자동으로 들어갑니다.
-  - 마지막 남은 자리에 수락이 동시에 몰려도 정원을 넘지 않도록 낙관적 락(`@Version`)과 재시도(`@Retryable`)로 제어합니다.
-  - 수락에 따른 인원 변경·채팅방 입장·알림은 신청 도메인이 직접 호출하지 않고 도메인 이벤트로 전달합니다.
+- **선착순 참여** — 선착순 모집글은 오픈 시각이 지나면 작성자의 수락 없이 먼저 참여한 순서대로 확정됩니다.
+- **정원 제어** — 수락과 선착순 참여 모두 [원자적 UPDATE](src/main/java/com/back/catchmate/board/infrastructure/BoardJpaRepository.java) 한 문장으로 남은 자리 확인과 인원 증가를 함께 처리합니다. 요청이 동시에 몰려도 정원을 넘지 않습니다.
+  - 낙관적 락(`@Version`)은 같은 신청이나 모집글을 동시에 수정하는 충돌을 막는 데 쓰고, 신청 쪽 충돌은 재시도(`@Retryable`)합니다.
+- **도메인 이벤트** — 수락에 따른 인원 변경·채팅방 입장·알림은 신청 도메인이 직접 호출하지 않고 도메인 이벤트로 전달합니다.
 
 ### 2. 실시간 채팅
 
@@ -57,6 +59,7 @@
 | 실시간 · 푸시 | WebSocket (STOMP), Firebase Cloud Messaging |
 | 인증 | OAuth 2.0 (카카오·구글), JWT (Access + Refresh) |
 | 인프라 | AWS (RDS, S3), Nginx, Docker |
+| 모니터링 | Spring Boot Actuator, Micrometer (Prometheus 형식 지표) |
 | 테스트 · 품질 | JUnit 5, Testcontainers, ArchUnit, Spotless, k6 (부하 테스트) |
 
 <br>
@@ -94,7 +97,7 @@ flowchart LR
 ```
 com.back.catchmate
 ├── board         모집글 · 피드 · 끌어올리기
-├── enroll        동행 신청 · 수락 · 거절
+├── enroll        동행 신청 · 수락 · 거절 · 선착순 참여
 ├── chat          채팅방 · 메시지 · 읽음 처리
 ├── notification  알림 · Outbox · FCM 발송
 ├── user          회원 · 프로필 · 차단
@@ -121,3 +124,25 @@ com.back.catchmate
 - 의존 방향은 `Presentation → Application → Domain ← Infrastructure` 입니다.
 - 다른 BC의 엔티티는 ID로만 참조하고, 조회는 그 BC가 공개한 `QueryApi`로만 합니다. 다른 BC의 상태를 바꿀 때는 직접 호출하지 않고 도메인 이벤트를 발행합니다.
 - 이 규칙들은 **ArchUnit 테스트**로 검사해, 위반하면 빌드가 실패합니다.
+
+<br>
+
+## 테스트
+
+```bash
+./gradlew test
+```
+
+- Java 21이 필요합니다. Testcontainers를 쓰는 통합 테스트는 Docker가 없으면 건너뜁니다.
+- 앱 전체를 `local` 프로필로 띄우는 테스트도 있어 로컬 MySQL·Redis, 저장소에 없는 `application-local.yml`과 `firebase-adminsdk.json`, 환경 변수 `SPRING_AI_OPENAI_API_KEY`가 필요합니다. 이 테스트들은 OpenAI를 호출하지 않으므로 키는 임의의 값이어도 됩니다.
+
+동시성과 분산 환경에서 깨지기 쉬운 규칙은 실제 MySQL·Redis를 띄워 검증합니다.
+
+| 검증하는 것 | 테스트 |
+|---|---|
+| 50명이 동시에 참여해도 정원을 넘지 않고, 자리가 남아 있으면 충돌로 거절하지 않는다 | [EnrollFirstComeConcurrencyIntegrationTest](src/test/java/com/back/catchmate/enroll/application/EnrollFirstComeConcurrencyIntegrationTest.java) |
+| 동시 참여·취소·수락이 외래키 락 때문에 데드락에 빠지지 않는다 | [EnrollSeatForeignKeyDeadlockIntegrationTest](src/test/java/com/back/catchmate/enroll/application/EnrollSeatForeignKeyDeadlockIntegrationTest.java) |
+| 여러 서버가 Outbox를 동시에 선점해도 한 알림이 두 번 선점되지 않는다 | [NotificationOutboxClaimConcurrencyTest](src/test/java/com/back/catchmate/notification/infrastructure/NotificationOutboxClaimConcurrencyTest.java) |
+| 서버 2대가 읽음 위치를 동시에 반영해도 데드락이 나지 않는다 | [ChatBufferFlushConcurrencyTest](src/test/java/com/back/catchmate/chat/application/ChatBufferFlushConcurrencyTest.java) |
+| Redis로 발행한 채팅 메시지가 구독하는 쪽에 그대로 전달된다 | [ChatRedisPubSubIntegrationTest](src/test/java/com/back/catchmate/chat/infrastructure/ChatRedisPubSubIntegrationTest.java) |
+| 계층과 BC 사이의 의존 규칙을 지킨다 | [ArchitectureTest](src/test/java/com/back/catchmate/architecture/ArchitectureTest.java) |
