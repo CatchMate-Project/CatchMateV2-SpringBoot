@@ -45,8 +45,8 @@ public class EnrollCommandService {
         return EnrollCreateResult.from(enroll);
     }
 
-    // 트랜잭션·재시도는 Executor 가 맡는다. OSIV 가 켜져 있어 여기서 DB 를 읽으면 그 엔티티와 커넥션이 요청 끝까지 유지된다.
-    // 그러면 트랜잭션이 낡은 인원을 보고 버전 충돌이 나므로, 사전 확인까지 Executor 의 트랜잭션 안에서 한다.
+    // 트랜잭션·재시도는 Executor 가 맡는다. 사전 확인을 여기서 하면 재시도 때 다시 읽지 않아 낡은 인원을 보게 되므로,
+    // 사전 확인까지 Executor 의 트랜잭션 안에서 한다.
     public EnrollCreateResult confirmFirstComeEnroll(Long userId, Long boardId, EnrollCreateCommand command) {
         return enrollFirstComeExecutor.confirm(userId, boardId, command);
     }
