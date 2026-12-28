@@ -1,0 +1,13 @@
+# 이미지 빌드에 필요 없는 로컬 산출물. load-test 는 수 GB 라 빼지 않으면 빌드 컨텍스트 전송만 수 분 걸린다.
+.git
+.gradle
+.idea
+.claude
+.superpowers
+build
+load-test
+monitoring
+docs
+deploy
+nginx
+**/.DS_Store
