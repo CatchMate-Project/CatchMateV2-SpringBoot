@@ -54,7 +54,7 @@
 
 | 분류 | 사용 기술 |
 |---|---|
-| Language · Framework | Java 21, Spring Boot 3.4, Spring Security, Spring Data JPA, QueryDSL |
+| Language · Framework | Java 17, Spring Boot 3.4, Spring Security, Spring Data JPA, QueryDSL |
 | Database · Cache | MySQL 8, Redis (Pub/Sub, 캐시, 순번 발급, write-behind 버퍼, 토큰 저장소) |
 | 실시간 · 푸시 | WebSocket (STOMP), Firebase Cloud Messaging |
 | 인증 | OAuth 2.0 (카카오·구글), JWT (Access + Refresh) |
@@ -133,7 +133,7 @@ com.back.catchmate
 ./gradlew test
 ```
 
-- Java 21이 필요합니다. Testcontainers를 쓰는 통합 테스트는 Docker가 없으면 건너뜁니다.
+- Java 17이 필요합니다. Testcontainers를 쓰는 통합 테스트는 Docker가 없으면 건너뜁니다.
 - 앱 전체를 `local` 프로필로 띄우는 테스트도 있어 로컬 MySQL·Redis, 저장소에 없는 `application-local.yml`과 `firebase-adminsdk.json`, 환경 변수 `SPRING_AI_OPENAI_API_KEY`가 필요합니다. 이 테스트들은 OpenAI를 호출하지 않으므로 키는 임의의 값이어도 됩니다.
 
 동시성과 분산 환경에서 깨지기 쉬운 규칙은 실제 MySQL·Redis를 띄워 검증합니다.

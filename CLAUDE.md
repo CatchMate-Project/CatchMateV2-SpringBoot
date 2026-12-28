@@ -1,6 +1,6 @@
 # CatchMate 백엔드
 
-야구 직관 동행 매칭 서비스의 백엔드. Spring Boot 3.4 · Java 21 · JPA/QueryDSL · MySQL · Redis · STOMP · FCM · Spring AI.
+야구 직관 동행 매칭 서비스의 백엔드. Spring Boot 3.4 · Java 17 · JPA/QueryDSL · MySQL · Redis · STOMP · FCM · Spring AI.
 
 ## 명령어
 - 전체 검사: `./gradlew build` (spotlessCheck + test)

@@ -1,5 +1,5 @@
 # 1) Build Stage
-FROM eclipse-temurin:21-jdk-jammy AS builder
+FROM eclipse-temurin:17-jdk-jammy AS builder
 WORKDIR /app
 
 # Gradle Wrapper / settings / root build
@@ -18,7 +18,7 @@ RUN ./gradlew bootJar -x test --no-daemon
 
 
 # 2) Run Stage
-FROM eclipse-temurin:21-jre-jammy
+FROM eclipse-temurin:17-jre-jammy
 WORKDIR /app
 
 COPY --from=builder /app/build/libs/*.jar app.jar
