@@ -82,21 +82,19 @@ public class OAuthController implements OAuthApiDocs {
     }
 
     private String buildRedirectUrl(OAuthLoginResult result, HttpServletResponse response) {
-        return switch (result) {
-            case OAuthLoginResult.Existing existing -> {
-                response.addHeader(
-                        HttpHeaders.SET_COOKIE,
-                        cookieFactory.refresh(existing.refreshToken()).toString());
-                String base = requireBase(frontendProperties.getSuccessRedirect(), "oauth.frontend.success-redirect");
-                log.info("OAuth 콜백(기존 회원) → {} 로 redirect", base);
-                yield base + "?access_token=" + URLEncoder.encode(existing.accessToken(), StandardCharsets.UTF_8);
-            }
-            case OAuthLoginResult.NewUser newUser -> {
-                String base = requireBase(frontendProperties.getSignupRedirect(), "oauth.frontend.signup-redirect");
-                log.info("OAuth 콜백(신규 회원) → {} 로 redirect", base);
-                yield base + "?signup_token=" + URLEncoder.encode(newUser.signupToken(), StandardCharsets.UTF_8);
-            }
-        };
+        if (result instanceof OAuthLoginResult.Existing existing) {
+            response.addHeader(
+                    HttpHeaders.SET_COOKIE,
+                    cookieFactory.refresh(existing.refreshToken()).toString());
+            String base = requireBase(frontendProperties.getSuccessRedirect(), "oauth.frontend.success-redirect");
+            log.info("OAuth 콜백(기존 회원) → {} 로 redirect", base);
+            return base + "?access_token=" + URLEncoder.encode(existing.accessToken(), StandardCharsets.UTF_8);
+        }
+        // Java 17 은 switch 패턴 매칭이 없어 instanceof 로 나눈다. 봉인 타입이라 Existing 이 아니면 NewUser 뿐이다.
+        OAuthLoginResult.NewUser newUser = (OAuthLoginResult.NewUser) result;
+        String base = requireBase(frontendProperties.getSignupRedirect(), "oauth.frontend.signup-redirect");
+        log.info("OAuth 콜백(신규 회원) → {} 로 redirect", base);
+        return base + "?signup_token=" + URLEncoder.encode(newUser.signupToken(), StandardCharsets.UTF_8);
     }
 
     // 설정 누락은 서버 잘못이라 전역 핸들러에서 500 으로 응답되게 둔다.
