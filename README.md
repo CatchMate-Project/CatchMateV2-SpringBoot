@@ -20,7 +20,6 @@
 - **선착순 참여** — 선착순 모집글은 오픈 시각이 지나면 작성자의 수락 없이 먼저 참여한 순서대로 확정됩니다.
 - **정원 제어** — 수락과 선착순 참여 모두 [원자적 UPDATE](src/main/java/com/back/catchmate/board/infrastructure/BoardJpaRepository.java) 한 문장으로 남은 자리 확인과 인원 증가를 함께 처리합니다. 요청이 동시에 몰려도 정원을 넘지 않습니다.
   - 낙관적 락(`@Version`)은 같은 신청이나 모집글을 동시에 수정하는 충돌을 막는 데 쓰고, 신청 쪽 충돌은 재시도(`@Retryable`)합니다.
-- **도메인 이벤트** — 수락에 따른 인원 변경·채팅방 입장·알림은 신청 도메인이 직접 호출하지 않고 도메인 이벤트로 전달합니다.
 
 ### 2. 실시간 채팅
 
@@ -55,9 +54,9 @@
 | 분류 | 사용 기술 |
 |---|---|
 | Language · Framework | Java 17, Spring Boot 3.4, Spring Security, Spring Data JPA, QueryDSL |
-| Database · Cache | MySQL 8, Redis (Pub/Sub, 캐시, 순번 발급, write-behind 버퍼, 토큰 저장소) |
+| Database · Cache | MySQL 8, Redis |
 | 실시간 · 푸시 | WebSocket (STOMP), Firebase Cloud Messaging |
-| 인증 | OAuth 2.0 (카카오·구글), JWT (Access + Refresh) |
+| 인증 | OAuth 2.0, JWT |
 | 인프라 | AWS (RDS, S3), Nginx, Docker |
 | 모니터링 | Spring Boot Actuator, Micrometer (Prometheus 형식 지표) |
 | 테스트 · 품질 | JUnit 5, Testcontainers, ArchUnit, Spotless, k6 (부하 테스트) |
