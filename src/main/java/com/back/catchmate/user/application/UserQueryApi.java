@@ -1,5 +1,6 @@
 package com.back.catchmate.user.application;
 
+import com.back.catchmate.user.application.dto.api.EventAlarmRecipientInfo;
 import com.back.catchmate.user.application.dto.api.UserInfo;
 import com.back.catchmate.user.domain.BlockRepository;
 import com.back.catchmate.user.domain.UserRepository;
@@ -55,14 +56,17 @@ public class UserQueryApi {
     }
 
     /**
-     * 이벤트 알림을 켠 유저 전체를 조회한다 (공지 알림 대상).
+     * 이벤트 알림을 켠 유저를 ID 순으로 limit 명까지 조회한다 (공지 알림 대상).
+     * 전원을 훑으려면 직전 결과의 마지막 유저 ID 를 커서로 넘기며 빈 목록이 나올 때까지 반복한다.
      *
-     * @return 유저 정보 목록
+     * @param cursorUserId 이 ID 다음 유저부터 조회한다. null 이면 처음부터
+     * @param limit 한 번에 조회할 최대 인원
+     * @return 수신자 정보 목록. 푸시 토큰이 없는 유저는 fcmToken 이 null 이다
      */
     @Transactional(readOnly = true)
-    public List<UserInfo> getEventAlarmEnabledInfos() {
-        return userRepository.findAllEventAlarmEnabled().stream()
-                .map(UserInfo::from)
+    public List<EventAlarmRecipientInfo> getEventAlarmRecipientInfos(Long cursorUserId, int limit) {
+        return userRepository.findEventAlarmRecipients(cursorUserId, limit).stream()
+                .map(EventAlarmRecipientInfo::from)
                 .toList();
     }
 

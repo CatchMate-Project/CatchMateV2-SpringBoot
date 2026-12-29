@@ -16,7 +16,8 @@ public interface UserRepository {
 
     boolean existsByNickName(String nickName);
 
-    List<User> findAllEventAlarmEnabled();
+    /** ID 오름차순. cursorUserId 가 null 이면 처음부터, 아니면 그다음 유저부터 limit 명. */
+    List<EventAlarmRecipient> findEventAlarmRecipients(Long cursorUserId, int limit);
 
     /** clubId 가 null 이면 전체. 최신 가입순. */
     List<User> findAllByClubId(Long clubId, long offset, int limit);
