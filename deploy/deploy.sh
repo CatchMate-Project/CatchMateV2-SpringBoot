@@ -3,7 +3,8 @@
 # 서버(t4g.small, 2GB)에서 Gradle 빌드를 돌리면 앱·MySQL 과 메모리를 다투므로 빌드는 맥에서 한다.
 #
 # 사용: deploy/deploy.sh
-# 사전: src/main/resources/application-dev.yml · firebase-adminsdk.json 이 로컬에 있어야 한다(이미지에 들어간다).
+# 평소 배포는 main 푸시 때 GitHub Actions(.github/workflows/ci.yml)가 한다. 이 스크립트는 수동 배포용이다.
+# 사전: 서버의 ~/catchmate/config 에 application-dev.yml · firebase-adminsdk.json 이 있어야 한다.
 set -euo pipefail
 
 HOST=${DEPLOY_HOST:-ec2-user@16.176.88.195}
