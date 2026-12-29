@@ -42,7 +42,7 @@ import org.testcontainers.junit.jupiter.Testcontainers;
 
 // 잠금 순서가 어긋나면 드러나도록 서버 2대의 flush 를 같은 행 집합·서로 다른 순서로 동시에 돌린다.
 // 사용자가 여러 방에 속해야 한다. 방마다 사용자가 달랐을 때는 인덱스 문제가 가려져 정렬만으로 통과했다.
-@DataJpaTest(properties = "spring.jpa.hibernate.ddl-auto=create-drop")
+@DataJpaTest(properties = "spring.jpa.hibernate.ddl-auto=create")
 @AutoConfigureTestDatabase(replace = AutoConfigureTestDatabase.Replace.NONE)
 @ActiveProfiles("test")
 @Transactional(propagation = Propagation.NOT_SUPPORTED)

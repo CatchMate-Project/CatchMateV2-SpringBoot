@@ -43,7 +43,7 @@ import org.testcontainers.junit.jupiter.Testcontainers;
 // ChatNotificationPreparedEvent 는 메시지 트랜잭션의 BEFORE_COMMIT 리스너 안에서 발행된다. 그 이벤트의 AFTER_COMMIT
 // 리스너가 실제로 커밋 뒤에 불리는지(롤백되면 안 불리는지)는 Spring 트랜잭션 동기화 동작에 기대므로 실제 DB 트랜잭션으로 확인한다.
 // 커밋이 일어나야 하므로 테스트 트랜잭션을 끈다. 이 슬라이스엔 @EnableAsync 가 없어 발송 리스너가 동기로 돈다.
-@DataJpaTest(properties = "spring.jpa.hibernate.ddl-auto=create-drop")
+@DataJpaTest(properties = "spring.jpa.hibernate.ddl-auto=create")
 @AutoConfigureTestDatabase(replace = AutoConfigureTestDatabase.Replace.NONE)
 @ActiveProfiles("test")
 @Transactional(propagation = Propagation.NOT_SUPPORTED)

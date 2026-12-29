@@ -36,7 +36,7 @@ import org.testcontainers.junit.jupiter.Testcontainers;
 // 수락 → (BEFORE_COMMIT 리스너) → 인원 증가가 한 트랜잭션이라 정원 초과가 수락까지 롤백하는지 실제 DB 로 확인한다.
 // 테스트가 트랜잭션을 열면 커밋이 일어나지 않아 BEFORE_COMMIT 이 돌지 않으므로 테스트 트랜잭션을 끈다.
 // 운영 RDS 를 가리키는 dev 프로필을 끄고 컨테이너 DB 에만 붙는다.
-@DataJpaTest(properties = "spring.jpa.hibernate.ddl-auto=create-drop")
+@DataJpaTest(properties = "spring.jpa.hibernate.ddl-auto=create")
 @AutoConfigureTestDatabase(replace = AutoConfigureTestDatabase.Replace.NONE)
 @ActiveProfiles("test")
 @Transactional(propagation = Propagation.NOT_SUPPORTED)
