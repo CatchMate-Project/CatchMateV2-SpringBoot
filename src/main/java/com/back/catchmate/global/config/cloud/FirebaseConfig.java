@@ -7,12 +7,16 @@ import jakarta.annotation.PostConstruct;
 import java.io.IOException;
 import java.io.InputStream;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Configuration;
-import org.springframework.core.io.ClassPathResource;
+import org.springframework.core.io.Resource;
 
 @Slf4j
 @Configuration
 public class FirebaseConfig {
+    // 운영은 이미지에 키를 넣지 않고 서버에서 마운트한 파일 경로를 준다.
+    @Value("${firebase.credentials:classpath:firebase-adminsdk.json}")
+    private Resource credentials;
 
     @PostConstruct
     public void initialize() {
@@ -22,7 +26,7 @@ public class FirebaseConfig {
                 return;
             }
 
-            InputStream serviceAccount = new ClassPathResource("firebase-adminsdk.json").getInputStream();
+            InputStream serviceAccount = credentials.getInputStream();
 
             FirebaseOptions options = FirebaseOptions.builder()
                     .setCredentials(GoogleCredentials.fromStream(serviceAccount))

@@ -11,3 +11,7 @@ docs
 deploy
 nginx
 **/.DS_Store
+# 비밀값은 이미지에 넣지 않는다. 운영은 서버의 ~/catchmate/config 를 마운트해 읽는다.
+src/main/resources/application-dev.yml
+src/main/resources/application-local.yml
+src/main/resources/firebase-adminsdk.json
