@@ -2,10 +2,12 @@ package com.back.catchmate.user.infrastructure;
 
 import static com.back.catchmate.user.domain.QUser.user;
 
+import com.back.catchmate.user.domain.EventAlarmRecipient;
 import com.back.catchmate.user.domain.User;
 import com.back.catchmate.user.domain.UserRepository;
 import com.back.catchmate.user.domain.exception.UserNotFoundException;
 import com.querydsl.core.Tuple;
+import com.querydsl.core.types.Projections;
 import com.querydsl.core.types.dsl.BooleanExpression;
 import com.querydsl.jpa.impl.JPAQueryFactory;
 import java.util.Collection;
@@ -48,8 +50,14 @@ public class UserRepositoryImpl implements UserRepository {
     }
 
     @Override
-    public List<User> findAllEventAlarmEnabled() {
-        return jpaQueryFactory.selectFrom(user).where(user.eventAlarm.eq('Y')).fetch();
+    public List<EventAlarmRecipient> findEventAlarmRecipients(Long cursorUserId, int limit) {
+        return jpaQueryFactory
+                .select(Projections.constructor(EventAlarmRecipient.class, user.id, user.fcmToken))
+                .from(user)
+                .where(user.eventAlarm.eq('Y'), idAfter(cursorUserId))
+                .orderBy(user.id.asc())
+                .limit(limit)
+                .fetch();
     }
 
     @Override
@@ -110,6 +118,13 @@ public class UserRepositoryImpl implements UserRepository {
             return null;
         }
         return user.clubId.eq(clubId);
+    }
+
+    private BooleanExpression idAfter(Long cursorUserId) {
+        if (cursorUserId == null) {
+            return null;
+        }
+        return user.id.gt(cursorUserId);
     }
 
     private long countOf(Tuple row) {

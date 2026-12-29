@@ -8,8 +8,9 @@ import com.back.catchmate.notification.domain.NotificationTemplate;
 import com.back.catchmate.notification.domain.OutboxRecipient;
 import com.back.catchmate.notification.domain.RealtimeNotificationPublisher;
 import com.back.catchmate.user.application.UserQueryApi;
-import com.back.catchmate.user.application.dto.api.UserInfo;
+import com.back.catchmate.user.application.dto.api.EventAlarmRecipientInfo;
 import java.util.List;
+import java.util.Map;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -28,49 +29,68 @@ import org.springframework.transaction.annotation.Transactional;
 @Service
 @RequiredArgsConstructor
 public class NoticeNotificationService {
+    static final int RECIPIENT_CHUNK_SIZE = 1_000;
+
     private final UserQueryApi userQueryApi;
     private final NotificationRepository notificationRepository;
     private final OutboxWriter outboxWriter;
     private final RealtimeNotificationPublisher realtimeNotificationPublisher;
 
+    // 저장은 공지 등록과 한 트랜잭션이라 묶음으로 나눠도 전부 남거나 전부 되돌아간다.
     @Transactional
     public void saveOnNoticeCreated(Long noticeId, String noticeTitle) {
-        List<UserInfo> recipients = userQueryApi.getEventAlarmEnabledInfos();
-        if (recipients.isEmpty()) {
-            return;
-        }
         String title = NotificationTemplate.NOTICE_CREATED.title();
         String body = NotificationTemplate.NOTICE_CREATED.formatBody(noticeTitle);
+        Map<String, String> payload = NotificationPayload.noticeOutbox(noticeId);
+        int recipientCount = 0;
+        int outboxCount = 0;
 
-        // 인앱 알림은 이벤트 알림을 켠 사람에게만 남는다 (옛 동작 — spec §8 부채).
-        // 수신자 수만큼 단건 INSERT 를 반복하면 IDENTITY 탓에 그만큼 DB 왕복이 생기므로 배치로 적재한다.
-        notificationRepository.saveAllInBatch(recipients.stream()
-                .map(recipient -> Notification.create(recipient.userId(), null, null, title, AlarmType.EVENT, noticeId))
-                .toList());
+        // 전원을 한 번에 담으면 메모리가 인원에 비례해 늘어 힙이 넘친다. 그래서 일부러 묶음마다 조회·저장을 반복한다.
+        List<EventAlarmRecipientInfo> recipients = userQueryApi.getEventAlarmRecipientInfos(null, RECIPIENT_CHUNK_SIZE);
+        while (!recipients.isEmpty()) {
+            // 인앱 알림은 이벤트 알림을 켠 사람에게만 남는다 (옛 동작 — spec §8 부채).
+            // 수신자 수만큼 단건 INSERT 를 반복하면 IDENTITY 탓에 그만큼 DB 왕복이 생기므로 배치로 적재한다.
+            notificationRepository.saveAllInBatch(recipients.stream()
+                    .map(recipient ->
+                            Notification.create(recipient.userId(), null, null, title, AlarmType.EVENT, noticeId))
+                    .toList());
 
-        List<OutboxRecipient> outboxRecipients = recipients.stream()
-                .filter(UserInfo::eventAlarmEnabled)
-                .filter(recipient -> recipient.fcmToken() != null)
-                .map(recipient -> new OutboxRecipient(recipient.userId(), recipient.fcmToken()))
-                .toList();
-        outboxWriter.writeAll(outboxRecipients, title, body, NotificationPayload.noticeOutbox(noticeId));
+            List<OutboxRecipient> outboxRecipients = recipients.stream()
+                    .filter(recipient -> recipient.fcmToken() != null)
+                    .map(recipient -> new OutboxRecipient(recipient.userId(), recipient.fcmToken()))
+                    .toList();
+            outboxWriter.writeAll(outboxRecipients, title, body, payload);
 
-        log.info(
-                "공지 알림 적재 완료 noticeId={}, recipientCount={}, outboxCount={}",
-                noticeId,
-                recipients.size(),
-                outboxRecipients.size());
+            recipientCount += recipients.size();
+            outboxCount += outboxRecipients.size();
+            recipients = nextRecipients(recipients);
+        }
+
+        if (recipientCount > 0) {
+            log.info(
+                    "공지 알림 적재 완료 noticeId={}, recipientCount={}, outboxCount={}",
+                    noticeId,
+                    recipientCount,
+                    outboxCount);
+        }
     }
 
     public void dispatchOnNoticeCreated(Long noticeId, String noticeTitle) {
         String title = NotificationTemplate.NOTICE_CREATED.title();
         String body = NotificationTemplate.NOTICE_CREATED.formatBody(noticeTitle);
-        List<Long> recipientIds = userQueryApi.getEventAlarmEnabledInfos().stream()
-                .filter(UserInfo::eventAlarmEnabled)
-                .map(UserInfo::userId)
-                .toList();
-        // 전원이 같은 내용을 받으므로 수신자별 publish 대신 묶어 보낸다.
-        realtimeNotificationPublisher.publishAll(
-                recipientIds, NotificationPayload.noticeRealtime(noticeId, title, body));
+        Map<String, String> payload = NotificationPayload.noticeRealtime(noticeId, title, body);
+
+        // 저장과 같은 이유로 묶음마다 조회해 보낸다. 묶음 안은 같은 내용이라 수신자별 publish 대신 묶어 보낸다.
+        List<EventAlarmRecipientInfo> recipients = userQueryApi.getEventAlarmRecipientInfos(null, RECIPIENT_CHUNK_SIZE);
+        while (!recipients.isEmpty()) {
+            realtimeNotificationPublisher.publishAll(
+                    recipients.stream().map(EventAlarmRecipientInfo::userId).toList(), payload);
+            recipients = nextRecipients(recipients);
+        }
+    }
+
+    private List<EventAlarmRecipientInfo> nextRecipients(List<EventAlarmRecipientInfo> recipients) {
+        Long lastUserId = recipients.get(recipients.size() - 1).userId();
+        return userQueryApi.getEventAlarmRecipientInfos(lastUserId, RECIPIENT_CHUNK_SIZE);
     }
 }

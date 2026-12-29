@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import com.back.catchmate.global.config.data.JpaAuditingConfig;
 import com.back.catchmate.global.config.data.QuerydslConfig;
+import com.back.catchmate.user.domain.EventAlarmRecipient;
 import com.back.catchmate.user.domain.User;
 import com.back.catchmate.user.domain.UserAlarmType;
 import com.back.catchmate.user.fixture.UserFixture;
@@ -105,18 +106,28 @@ class UserRepositoryImplQueryTest {
     }
 
     @Test
-    @DisplayName("이벤트 알림을 켠 회원만 조회한다")
-    void findsEventAlarmEnabled() {
+    @DisplayName("이벤트 알림 수신자 조회 - 알림을 켠 회원만 ID 순으로 커서 다음부터 limit 명까지 조회한다")
+    void findsEventAlarmRecipientsAfterCursor() {
         // given
-        User on = persist("p1", 1L);
+        User first = persist("p1", 1L);
+        first.updateFcmToken("t1");
         User off = persist("p2", 1L);
         off.updateAlarm(UserAlarmType.EVENT, false);
+        User deleted = persist("p3", 1L);
+        ReflectionTestUtils.setField(deleted, "deletedAt", LocalDateTime.of(2026, 1, 1, 0, 0));
+        User second = persist("p4", 1L);
+        User third = persist("p5", 1L);
         flushAndClear();
 
-        // when & then
-        assertThat(userRepository.findAllEventAlarmEnabled())
-                .extracting(User::getId)
-                .containsExactly(on.getId());
+        // when
+        List<EventAlarmRecipient> firstChunk = userRepository.findEventAlarmRecipients(null, 2);
+        List<EventAlarmRecipient> secondChunk = userRepository.findEventAlarmRecipients(second.getId(), 2);
+
+        // then
+        assertThat(firstChunk)
+                .containsExactly(
+                        new EventAlarmRecipient(first.getId(), "t1"), new EventAlarmRecipient(second.getId(), null));
+        assertThat(secondChunk).containsExactly(new EventAlarmRecipient(third.getId(), null));
     }
 
     @Test
