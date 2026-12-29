@@ -50,7 +50,7 @@ import org.testcontainers.junit.jupiter.Testcontainers;
 @Tag("bench")
 @DataJpaTest(
         properties = {
-            "spring.jpa.hibernate.ddl-auto=create-drop",
+            "spring.jpa.hibernate.ddl-auto=create",
             "spring.datasource.hikari.maximum-pool-size=30",
             "logging.level.org.hibernate.engine.jdbc.spi.SqlExceptionHelper=OFF"
         })

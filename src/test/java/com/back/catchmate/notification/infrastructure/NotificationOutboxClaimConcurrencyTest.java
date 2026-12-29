@@ -34,7 +34,7 @@ import org.testcontainers.junit.jupiter.Testcontainers;
 
 // 두 트랜잭션이 동시에 잠금을 잡아야 하므로 테스트 트랜잭션을 끄고 TransactionTemplate 으로 직접 연다.
 // 빈 테이블에서는 옵티마이저가 status 선두 인덱스를 고르기 쉬워, 선점 쿼리가 필요 이상으로 잠그는지 드러난다.
-@DataJpaTest(properties = "spring.jpa.hibernate.ddl-auto=create-drop")
+@DataJpaTest(properties = "spring.jpa.hibernate.ddl-auto=create")
 @AutoConfigureTestDatabase(replace = AutoConfigureTestDatabase.Replace.NONE)
 @ActiveProfiles("test")
 @Transactional(propagation = Propagation.NOT_SUPPORTED)

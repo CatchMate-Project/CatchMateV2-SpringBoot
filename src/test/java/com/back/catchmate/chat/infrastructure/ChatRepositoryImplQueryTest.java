@@ -28,7 +28,7 @@ import org.testcontainers.junit.jupiter.Testcontainers;
 
 // 운영 RDS 를 가리키는 dev 프로필을 끄고 컨테이너 DB 에만 붙는다.
 // chat_rooms.board_id·chat_room_members 등의 FK 는 ddl-auto 가 만든 스키마 기준이라 더미 행만으로 충분하다.
-@DataJpaTest(properties = "spring.jpa.hibernate.ddl-auto=create-drop")
+@DataJpaTest(properties = "spring.jpa.hibernate.ddl-auto=create")
 @AutoConfigureTestDatabase(replace = AutoConfigureTestDatabase.Replace.NONE)
 @ActiveProfiles("test")
 @ImportAutoConfiguration(JdbcTemplateAutoConfiguration.class)

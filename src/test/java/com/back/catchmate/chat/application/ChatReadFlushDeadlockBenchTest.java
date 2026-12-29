@@ -45,7 +45,7 @@ import org.testcontainers.junit.jupiter.Testcontainers;
 @Tag("bench")
 @DataJpaTest(
         properties = {
-            "spring.jpa.hibernate.ddl-auto=create-drop",
+            "spring.jpa.hibernate.ddl-auto=create",
             "logging.level.org.hibernate.engine.jdbc.spi.SqlExceptionHelper=OFF"
         })
 @AutoConfigureTestDatabase(replace = AutoConfigureTestDatabase.Replace.NONE)

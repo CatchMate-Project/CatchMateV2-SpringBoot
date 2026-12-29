@@ -41,7 +41,7 @@ import org.testcontainers.junit.jupiter.Testcontainers;
 
 // 선점 데드락은 갭 락에서 시작한다. 선점 UPDATE 가 (recipient_id, status) 인덱스에 새 항목을 넣으려다 상대의 갭 락과
 // 서로를 기다린다. 스트레스 결과는 들쭉날쭉하므로, 선점 직후 실제로 잡은 잠금을 읽어 원인이 없어졌는지 확인한다.
-@DataJpaTest(properties = "spring.jpa.hibernate.ddl-auto=create-drop")
+@DataJpaTest(properties = "spring.jpa.hibernate.ddl-auto=create")
 @AutoConfigureTestDatabase(replace = AutoConfigureTestDatabase.Replace.NONE)
 @ActiveProfiles("test")
 @Transactional(propagation = Propagation.NOT_SUPPORTED)
