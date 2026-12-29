@@ -54,9 +54,9 @@
 | 분류 | 사용 기술 |
 |---|---|
 | Language · Framework | Java 17, Spring Boot 3.4, Spring Security, Spring Data JPA, QueryDSL |
-| Database · Cache | MySQL 8, Redis (Pub/Sub, 캐시, 순번 발급, write-behind 버퍼, 토큰 저장소) |
+| Database · Cache | MySQL 8, Redis |
 | 실시간 · 푸시 | WebSocket (STOMP), Firebase Cloud Messaging |
-| 인증 | OAuth 2.0 (카카오·구글), JWT (Access + Refresh) |
+| 인증 | OAuth 2.0, JWT |
 | 인프라 | AWS (RDS, S3), Nginx, Docker |
 | 모니터링 | Spring Boot Actuator, Micrometer (Prometheus 형식 지표) |
 | 테스트 · 품질 | JUnit 5, Testcontainers, ArchUnit, Spotless, k6 (부하 테스트) |
